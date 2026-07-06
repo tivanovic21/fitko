@@ -1,0 +1,169 @@
+<main class="leaderboard-page">
+  <header class="leaderboard-header">
+    <div>
+      <p class="leaderboard-header__eyebrow">Global Leaderboard</p>
+      <h1>Rankings</h1>
+    </div>
+
+    <nav class="header-actions" aria-label="Leaderboard navigation">
+      @if (isLoggedIn()) {
+        <a routerLink="/dashboard">Dashboard</a>
+        <button type="button" (click)="logout()">Logout</button>
+      } @else {
+        <button type="button" (click)="openAuth('login')">Login</button>
+        <button type="button" class="header-actions__primary" (click)="openAuth('register')">Register</button>
+      }
+    </nav>
+  </header>
+
+  @if (authMode()) {
+    <section class="auth-popover" aria-label="Authentication">
+      <button class="auth-popover__scrim" type="button" aria-label="Close" (click)="closeAuth()"></button>
+
+      <form class="auth-card" (submit)="submitAuth($event)">
+        <div class="auth-card__header">
+          <div>
+            <p>{{ authMode() === 'login' ? 'Welcome back' : 'Join the challenge' }}</p>
+            <h2>{{ authMode() === 'login' ? 'Login' : 'Register' }}</h2>
+          </div>
+          <button type="button" aria-label="Close" (click)="closeAuth()">×</button>
+        </div>
+
+        <label class="auth-field">
+          <span>First name</span>
+          <input
+            type="text"
+            name="firstName"
+            autocomplete="given-name"
+            placeholder="Ana"
+            [ngModel]="firstName()"
+            (ngModelChange)="firstName.set($event)"
+            required
+          />
+        </label>
+
+        <label class="auth-field">
+          <span>Last name</span>
+          <input
+            type="text"
+            name="lastName"
+            autocomplete="family-name"
+            placeholder="Sprint"
+            [ngModel]="lastName()"
+            (ngModelChange)="lastName.set($event)"
+            required
+          />
+        </label>
+
+        @if (authError()) {
+          <p class="auth-message">{{ authError() }}</p>
+        }
+
+        <button class="auth-submit" type="submit" [disabled]="isSubmittingAuth()">
+          {{
+            isSubmittingAuth()
+              ? 'Working...'
+              : authMode() === 'login'
+                ? 'Login'
+                : 'Register'
+          }}
+        </button>
+
+        <button
+          class="auth-switch"
+          type="button"
+          (click)="openAuth(authMode() === 'login' ? 'register' : 'login')"
+        >
+          {{ authMode() === 'login' ? 'Need to register?' : 'Already registered?' }}
+        </button>
+      </form>
+    </section>
+  }
+
+  @if (isLoading()) {
+    <section class="state-panel">
+      <p>Loading leaderboard...</p>
+    </section>
+  } @else if (errorMessage()) {
+    <section class="state-panel state-panel--error">
+      <p>{{ errorMessage() }}</p>
+    </section>
+  } @else {
+    <section class="podium-grid" aria-label="Top players">
+      @for (user of podium(); track user.userId) {
+        <article class="podium-card" [class.podium-card--current]="user.userId === currentUserId()">
+          <span>#{{ user.rank }}</span>
+          <h2>{{ user.firstName }} {{ user.lastName }}</h2>
+          <strong>{{ user.totalPoints }} pts</strong>
+          @if (user.rankChange !== 0) {
+            <i [class]="trendClass(user)">{{ trendLabel(user) }}</i>
+          }
+        </article>
+      } @empty {
+        <article class="podium-card podium-card--empty">
+          <h2>No players yet</h2>
+          <strong>0 pts</strong>
+        </article>
+      }
+    </section>
+
+    <section class="leaderboard-panel">
+      <div class="panel-heading">
+        <div>
+          <p>All players</p>
+          <h2>Current standings</h2>
+        </div>
+
+        <div class="period-toggle" aria-label="Leaderboard period">
+          <button
+            type="button"
+            [class.period-toggle__button--active]="period() === 'all'"
+            (click)="changePeriod('all')"
+          >
+            All time
+          </button>
+          <button
+            type="button"
+            [class.period-toggle__button--active]="period() === 'last7days'"
+            (click)="changePeriod('last7days')"
+          >
+            Last 7 days
+          </button>
+        </div>
+      </div>
+
+      <div class="leaderboard-list">
+        @for (user of users(); track user.userId) {
+          <article
+            class="leaderboard-row"
+            [class.leaderboard-row--current]="user.userId === currentUserId()"
+            [class.leaderboard-row--no-trend]="user.rankChange === 0"
+          >
+            <span class="rank">#{{ user.rank }}</span>
+
+            <div class="player">
+              <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+              <small>{{ user.userId === currentUserId() ? 'You' : 'Player' }}</small>
+            </div>
+
+            <div class="points-chart" aria-hidden="true">
+              <i [style.width]="pointsWidth(user.totalPoints)"></i>
+            </div>
+
+            <b>{{ user.totalPoints }} pts</b>
+
+            @if (user.rankChange !== 0) {
+              <span [class]="trendClass(user)">{{ trendLabel(user) }}</span>
+            }
+
+            <svg class="sparkline" viewBox="0 0 160 40" role="img" aria-label="Ranking trend">
+              <polyline [attr.points]="sparklinePoints(user)"></polyline>
+            </svg>
+          </article>
+        } @empty {
+          <p class="empty-copy">Leaderboard will appear after registration.</p>
+        }
+      </div>
+    </section>
+  }
+</main>

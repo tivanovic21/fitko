@@ -1,0 +1,244 @@
+<main class="dashboard-page">
+  <header class="dashboard-header">
+    <div>
+      <p class="dashboard-header__eyebrow">Fitko Dashboard</p>
+      <h1>
+        @if (dashboard()) {
+          Welcome, {{ dashboard()!.firstName }}
+        } @else {
+          Welcome back
+        }
+      </h1>
+    </div>
+
+    <nav class="dashboard-actions" aria-label="Dashboard navigation">
+      <a routerLink="/leaderboard">Leaderboard</a>
+      <button class="logout-button" type="button" (click)="logout()">Logout</button>
+    </nav>
+  </header>
+
+  @if (isLoading()) {
+    <section class="state-panel">
+      <p>Loading your training summary...</p>
+    </section>
+  } @else if (errorMessage()) {
+    <section class="state-panel state-panel--error">
+      <p>{{ errorMessage() }}</p>
+    </section>
+  } @else if (dashboard()) {
+    <section class="summary-grid" aria-label="Dashboard summary">
+      <article class="summary-card summary-card--points">
+        <span>Total points</span>
+        <strong>{{ dashboard()!.totalPoints }}</strong>
+      </article>
+      <article class="summary-card">
+        <span>Activities</span>
+        <strong>{{ activityCount() }}</strong>
+      </article>
+      <article class="summary-card">
+        <span>Top sport</span>
+        <strong>{{ topSport() }}</strong>
+      </article>
+      <article class="summary-card summary-card--accent">
+        <span>Personal best</span>
+        <strong>{{ bestActivity() }}</strong>
+      </article>
+      <article class="summary-card">
+        <span>Activity streak</span>
+        <strong>{{ activityStreak() }} days</strong>
+      </article>
+    </section>
+
+    <section class="dashboard-grid">
+      <article class="panel log-panel">
+        <div class="panel__header">
+          <div>
+            <p>Log activity</p>
+            <h2>Add effort</h2>
+          </div>
+        </div>
+
+        <form class="activity-form" (submit)="logActivity($event)">
+          <label class="field">
+            <span>Activity</span>
+            <select
+              name="activitySport"
+              [ngModel]="activitySport()"
+              (ngModelChange)="activitySport.set($event); activityError.set(null); activityMessage.set(null)"
+            >
+              @for (activityType of activityTypes(); track activityType.code) {
+                <option [value]="activityType.code">{{ activityType.name }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Date and time</span>
+            <input
+              type="datetime-local"
+              name="activityDateTime"
+              [ngModel]="activityDateTime()"
+              (ngModelChange)="activityDateTime.set($event)"
+            />
+          </label>
+
+          @if (selectedMetricType() === 'distance') {
+            <label class="field">
+              <span>Distance in km</span>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                name="distance"
+                placeholder="5.25"
+                [ngModel]="distance()"
+                (ngModelChange)="distance.set($event)"
+              />
+            </label>
+          } @else if (selectedMetricType() === 'duration') {
+            <label class="field">
+              <span>Duration</span>
+              <input
+                type="text"
+                name="duration"
+                placeholder="25:30"
+                [ngModel]="duration()"
+                (ngModelChange)="duration.set($event)"
+              />
+            </label>
+          } @else {
+            <label class="field">
+              <span>Step count</span>
+              <input
+                type="number"
+                min="0"
+                step="1"
+                name="steps"
+                placeholder="8500"
+                [ngModel]="steps()"
+                (ngModelChange)="steps.set($event)"
+              />
+            </label>
+          }
+
+          @if (activityError()) {
+            <p class="form-message form-message--error">{{ activityError() }}</p>
+          }
+
+          @if (activityMessage()) {
+            <p class="form-message form-message--success">{{ activityMessage() }}</p>
+          }
+
+          <button class="primary-button" type="submit" [disabled]="isSubmittingActivity()">
+            {{ isSubmittingActivity() ? 'Logging...' : 'Log activity' }}
+          </button>
+        </form>
+      </article>
+
+      <article class="panel">
+        <div class="panel__header">
+          <div>
+            <p>Recent work</p>
+            <h2>Latest five</h2>
+          </div>
+        </div>
+
+        @if (recentActivities().length > 0) {
+          <div class="activity-list">
+            @for (activity of recentActivities(); track activity.activityId) {
+              <div class="activity-item">
+                <div>
+                  <strong>{{ activity.sportName }}</strong>
+                  <span>{{ formatDate(activity.dateTime) }} · {{ formatMetric(activity) }}</span>
+                </div>
+                <b>{{ activity.points }} pts</b>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="empty-copy">No activities yet. Your next log will show up here.</p>
+        }
+      </article>
+
+      <article class="panel">
+        <div class="panel__header">
+          <div>
+            <p>Leaderboard</p>
+            <h2>Top players</h2>
+          </div>
+        </div>
+
+        @if (topLeaderboard().length > 0) {
+          <div class="leaderboard-list">
+            @for (item of topLeaderboard(); track item.userId) {
+              <div class="leaderboard-item" [class.leaderboard-item--current]="item.userId === dashboard()!.userId">
+                <span>#{{ item.rank }}</span>
+                <div>
+                  <strong>{{ item.firstName }} {{ item.lastName }}</strong>
+                  <small>{{ item.userId === dashboard()!.userId ? 'You' : 'Player' }}</small>
+                </div>
+                <b>{{ item.totalPoints }} pts</b>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="empty-copy">Leaderboard will appear after registration.</p>
+        }
+      </article>
+
+      <article class="panel trends-panel">
+        <div class="panel__header">
+          <div>
+            <p>Trends</p>
+            <h2>Activity shape</h2>
+          </div>
+        </div>
+
+        <div class="chart-block">
+          <h3>Volume over time</h3>
+          @if (activityVolume().length > 0) {
+            <div class="line-chart">
+              <svg viewBox="0 0 420 140" role="img" aria-label="Activity points over time">
+                <polygon [attr.points]="volumeAreaPoints()"></polygon>
+                <polyline [attr.points]="volumeLinePoints()"></polyline>
+                @for (item of activityVolume(); track item.label; let index = $index) {
+                  <circle
+                    [attr.cx]="chartX(index, activityVolume().length)"
+                    [attr.cy]="chartY(item.value, maxVolumePoints())"
+                    r="4"
+                  ></circle>
+                }
+              </svg>
+              <div class="chart-axis">
+                @for (item of activityVolume(); track item.label) {
+                  <span>{{ item.label }}</span>
+                }
+              </div>
+            </div>
+          } @else {
+            <p class="empty-copy">No volume yet.</p>
+          }
+        </div>
+
+        <div class="chart-block">
+          <h3>Preferred sports</h3>
+          @if (breakdown().length > 0) {
+            <div class="bar-chart">
+              @for (item of breakdown(); track item.sport) {
+                <div class="bar-row">
+                  <span>{{ item.sportName }}</span>
+                  <div class="bar-track">
+                    <i [style.width]="barWidth(item.totalPoints, maxBreakdownPoints())"></i>
+                  </div>
+                  <b>{{ item.totalPoints }}</b>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="empty-copy">No sport breakdown yet.</p>
+          }
+        </div>
+      </article>
+    </section>
+  }
+</main>

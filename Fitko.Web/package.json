@@ -1,0 +1,34 @@
+{
+  "name": "fitko-web",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "NG_BUILD_MAX_WORKERS=1 ng serve --host localhost --port 4200",
+    "build": "NG_BUILD_MAX_WORKERS=1 ng build --progress=false",
+    "watch": "NG_BUILD_MAX_WORKERS=1 ng build --watch --configuration development --progress=false",
+    "test": "ng test"
+  },
+  "private": true,
+  "packageManager": "npm@11.6.1",
+  "engines": {
+    "node": ">=22 <25"
+  },
+  "dependencies": {
+    "@angular/common": "^20.3.25",
+    "@angular/compiler": "^20.3.25",
+    "@angular/core": "^20.3.25",
+    "@angular/forms": "^20.3.25",
+    "@angular/platform-browser": "^20.3.25",
+    "@angular/router": "^20.3.25",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "zone.js": "^0.15.1"
+  },
+  "devDependencies": {
+    "@angular/build": "^20.3.31",
+    "@angular/cli": "^20.3.31",
+    "@angular/compiler-cli": "^20.3.25",
+    "prettier": "^3.8.1",
+    "typescript": "~5.8.2"
+  }
+}

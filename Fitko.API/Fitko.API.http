@@ -1,0 +1,6 @@
+@Fitko.API_HostAddress = http://localhost:5118
+
+GET {{Fitko.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

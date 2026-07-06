@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Fitko.API", "Fitko.API\Fitko.API.csproj", "{101E75D5-F30E-4FE4-B1C4-0B813AF4EA28}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Fitko.Data", "Fitko.Data\Fitko.Data.csproj", "{F9D3F6D9-A8B5-4FB5-A8E2-6C54BE8C0EC1}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{101E75D5-F30E-4FE4-B1C4-0B813AF4EA28}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{101E75D5-F30E-4FE4-B1C4-0B813AF4EA28}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{101E75D5-F30E-4FE4-B1C4-0B813AF4EA28}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{101E75D5-F30E-4FE4-B1C4-0B813AF4EA28}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F9D3F6D9-A8B5-4FB5-A8E2-6C54BE8C0EC1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F9D3F6D9-A8B5-4FB5-A8E2-6C54BE8C0EC1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F9D3F6D9-A8B5-4FB5-A8E2-6C54BE8C0EC1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F9D3F6D9-A8B5-4FB5-A8E2-6C54BE8C0EC1}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
